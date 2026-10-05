@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Didban CCTV Monitoring - Automated Interactive Windows Installer & Updater
@@ -19,8 +19,9 @@ param(
     [string]$InstallPath = "C:\Didban"
 )
 
-# تنظیم انکودینگ کنسول به UTF-8
+# تنظیم انکودینگ کنسول به UTF-8 و بای‌پاس پالیسی سشن
 try {
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue
     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
     [Console]::InputEncoding  = [System.Text.Encoding]::UTF8
     $OutputEncoding = [System.Text.Encoding]::UTF8
@@ -326,7 +327,9 @@ function Get-Status {
         Write-Host "  ║  Service State: STOPPED" -ForegroundColor Red
     }
     Write-Host "  ║  Panel URL:     http://localhost:$Port" -ForegroundColor Cyan
-    Write-Host "  ║  Auto-Start:    $($auto ? 'ENABLED' : 'DISABLED')" -ForegroundColor ($auto ? 'Green' : 'DarkGray')
+    $autoText = if ($auto) { 'ENABLED' } else { 'DISABLED' }
+    $autoColor = if ($auto) { 'Green' } else { 'DarkGray' }
+    Write-Host "  ║  Auto-Start:    $autoText" -ForegroundColor $autoColor
     Write-Host "  ╚═══════════════════════════════════════════════════════════════╝`n" -ForegroundColor Green
 }
 
@@ -370,12 +373,13 @@ switch ($Action) {
 
     Set-Content -Path (Join-Path $targetDir "didban.ps1") -Value $ps1Content -Encoding UTF8
 
-    $batContent = @"
-@echo off
-chcp 65001 >nul
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0didban.ps1" %*
-"@
-    Set-Content -Path (Join-Path $targetDir "didban.bat") -Value $batContent -Encoding UTF8
+    $batPath = Join-Path $targetDir "didban.bat"
+    $batLines = @(
+        "@echo off",
+        "chcp 65001 >nul",
+        "powershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0didban.ps1`" %*"
+    )
+    [System.IO.File]::WriteAllLines($batPath, $batLines, [System.Text.Encoding]::ASCII)
     Write-LogOk "Manager scripts (didban.ps1 / didban.bat) generated." "اسکریپت‌های مدیریت و راه‌اندازی سریع ایجاد شدند."
 }
 
@@ -403,7 +407,7 @@ function Update-Didban ($targetDir) {
         Generate-ManagerScripts $targetDir 23456
         Write-LogOk "Update completed successfully! 🎉" "سامانه دیدبان با موفقیت به آخرین نسخه به‌روزرسانی شد!"
 
-        & (Join-Path $targetDir "didban.ps1") -Action start-bg
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $targetDir "didban.ps1") -Action start-bg
     } catch {
         Write-LogErr "Update failed: $_" "خطا در به‌روزرسانی سامانه: $_"
     } finally {
@@ -506,7 +510,10 @@ function Install-Didban {
 
     if (Test-Path $mainExe) {
         try {
+            $prevEncoding = $env:PYTHONIOENCODING
+            $env:PYTHONIOENCODING = "utf-8"
             $outLines = & $mainExe --hash-password "$plainPass"
+            $env:PYTHONIOENCODING = $prevEncoding
             foreach ($line in $outLines) {
                 if ($line -match '^\s*ADMIN_PASS\s*=\s*(.+)') {
                     $hashVal = $matches[1].Trim()
@@ -549,7 +556,7 @@ HOST=0.0.0.0
         Setup-WindowsStartup $targetDir $webPort
     }
 
-    & (Join-Path $targetDir "didban.ps1") -Action start-bg -Port [int]$webPort
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $targetDir "didban.ps1") -Action start-bg -Port [int]$webPort
     Start-Process "http://localhost:$webPort"
 
     Write-Host "`n═══════════════════════════════════════════════════════════════" -ForegroundColor Green
