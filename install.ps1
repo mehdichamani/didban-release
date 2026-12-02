@@ -1,8 +1,6 @@
-﻿#Requires -Version 5.1
-# Didban Branch - Windows Online Installer Launcher
-# Usage: irm https://raw.githubusercontent.com/mehdichamani/didban-release/main/install.ps1 | iex
-
-& {
+﻿& {
+    # Didban Branch - Windows Online Installer Launcher
+    # Usage: irm https://raw.githubusercontent.com/mehdichamani/didban-release/main/install.ps1 | iex
     $ErrorActionPreference = "Stop"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
