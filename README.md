@@ -52,10 +52,20 @@ irm https://raw.githubusercontent.com/mehdichamani/didban-release/main/install.p
   ```bash
   curl -fsSL https://raw.githubusercontent.com/mehdichamani/didban-release/main/install.sh | bash
   ```
-- **در ویندوز:** فایل `didban-setup-windows-x86_64.exe` را مجدداً اجرا کنید یا دستور زیر را در PowerShell بزنید (اطلاعات `data/` و `.env` دست‌نخورده باقی می‌مانند):
+- **در ویندوز:** فایل `didban-setup-windows-x86_64.exe` را دانلود و اجرا کنید (یا دستور زیر را در PowerShell بزنید). رفتار هر دو روش کاملاً یکسان است:
   ```powershell
   irm https://raw.githubusercontent.com/mehdichamani/didban-release/main/install.ps1 | iex
   ```
+
+> **رفتار نصب‌کننده ویندوز هنگام به‌روزرسانی:**
+> - نصب همیشه در مسیر استاندارد ثابت `C:\Didban` انجام می‌شود.
+> - در صورت وجود نصب قبلی (تشخیص از رجیستری ویندوز و مسیرهای متعارف `C:\Didban`، `C:\Program Files\Didban` و `C:\Program Files (x86)\Didban`)، نسخه و مسیر نصب‌شده به کاربر اعلام و تأییدیه گرفته می‌شود.
+> - با تأیید کاربر: سرویس `DidbanNode` متوقف می‌شود، از پایگاه داده و تنظیمات در `C:\Didban\backups\pre_update_<تاریخ>` نسخه پشتیبان تهیه می‌شود و سپس نسخه جدید نصب می‌گردد. فایل `.env` و پوشه `data` حفظ می‌شوند.
+> - با لغو کاربر: هیچ سرویسی متوقف و هیچ فایلی تغییر نمی‌کند.
+> - بکاپ شامل `monitor.db`، فایل‌های WAL، کلید رمزنگاری `encryption.key` و نسخه `.env` است؛ ۵ نسخه آخر نگهداری می‌شوند.
+> - در صورت شکست تهیه بکاپ، نصب متوقف و سرویس قبلی مجدداً اجرا می‌شود.
+> - بازیابی بکاپ از پنل وب (تنظیمات ← پشتیبان‌گیری و بازیابی) با فایل `monitor.db` انجام می‌شود؛ در بازیابی دستی پس از توقف سرویس، اگر فایل‌های `monitor.db-wal` و `monitor.db-shm` نیز در پوشه بکاپ وجود دارند باید همراه `monitor.db` در پوشه `data` کپی شوند تا آخرین تراکنش‌ها حفظ گردد.
+> - اگر نسخه‌ای در مسیر غیراستاندارد (مثل `Program Files`) پیدا شود، فقط به کاربر اطلاع داده می‌شود و انتقال خودکار داده انجام نمی‌شود؛ نصب جدید در مسیر استاندارد `C:\Didban` خواهد بود.
 
 ---
 
